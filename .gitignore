@@ -1,0 +1,7 @@
+.DS_Store
+/DualShock Control.app/
+/.build-*/
+/Assets/Controller.usdz
+/Assets/Studio.hdr
+/Assets/SoftShadow.png
+*.dmg

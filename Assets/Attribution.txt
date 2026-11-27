@@ -1,0 +1,2 @@
+DualShock Control is an independent controller utility. PlayStation and
+DualShock identify Sony products. No Sony logo or controller model is bundled.
