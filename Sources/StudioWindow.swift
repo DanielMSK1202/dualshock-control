@@ -111,7 +111,7 @@ struct StudioWindow: View {
                       systemImage: controller.hasLiveInput ? "circle.fill" : "circle")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(controller.hasLiveInput ? Color.mint : Color.secondary)
-                Text("Bluetooth").font(.caption).foregroundStyle(.secondary)
+                Text("Studio · Bluetooth").font(.caption).foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
         }

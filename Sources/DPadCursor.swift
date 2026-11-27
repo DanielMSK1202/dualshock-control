@@ -11,6 +11,8 @@ final class DPadCursor: ObservableObject {
     private var source: IOHIDDevice?
     private var direction = CGPoint.zero
     private var lastInput = 0.0
+    private var reportSource: IOHIDDevice?
+    private var lastReport = 0.0
 
     private var permissionMessage: String {
         if #available(macOS 27, *) {
@@ -48,6 +50,7 @@ final class DPadCursor: ObservableObject {
             guard let context else { return }
             let owner = Unmanaged<DPadCursor>.fromOpaque(context).takeUnretainedValue()
             if owner.source == device { owner.clearInput() }
+            if owner.reportSource == device { owner.waitForInput() }
         }, context)
         IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         guard IOHIDManagerOpen(manager, IOOptionBits(kIOHIDOptionsTypeNone)) == kIOReturnSuccess else {
@@ -56,7 +59,7 @@ final class DPadCursor: ObservableObject {
             return
         }
         enabled = true
-        status = ""
+        waitForInput()
         let ticker = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in self?.move() }
         timer = ticker
         RunLoop.main.add(ticker, forMode: .common)
@@ -65,6 +68,12 @@ final class DPadCursor: ObservableObject {
     private func receive(_ device: IOHIDDevice, report: [UInt8], id: UInt32) {
         guard enabled, let hat = DS4Report.cursorHat(report, id: id) else { return }
         let now = ProcessInfo.processInfo.systemUptime
+        lastReport = now
+        if reportSource != device {
+            reportSource = device
+            let transport = IOHIDDeviceGetProperty(device, kIOHIDTransportKey as CFString) as? String
+            status = transport.map { "D-pad ready · \($0)" } ?? "D-pad ready"
+        }
         if now - lastInput >= 0.25 { clearInput() }
         guard source == nil || source == device else { return }
         direction = Self.vector(for: hat)
@@ -77,6 +86,9 @@ final class DPadCursor: ObservableObject {
     }
 
     private func move() {
+        if reportSource != nil && ProcessInfo.processInfo.systemUptime - lastReport >= 0.6 {
+            waitForInput()
+        }
         guard direction != .zero else { return }
         guard ProcessInfo.processInfo.systemUptime - lastInput < 0.25 else {
             clearInput()
@@ -114,11 +126,20 @@ final class DPadCursor: ObservableObject {
         lastInput = 0
     }
 
+    private func waitForInput() {
+        reportSource = nil
+        lastReport = 0
+        status = "Waiting for a USB or Bluetooth D-pad report."
+    }
+
     private func stop() {
         enabled = false
         timer?.invalidate()
         timer = nil
         clearInput()
+        reportSource = nil
+        lastReport = 0
+        status = ""
         IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         IOHIDManagerClose(manager, IOOptionBits(kIOHIDOptionsTypeNone))
     }
