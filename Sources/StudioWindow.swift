@@ -24,6 +24,7 @@ enum StudioSection: String, CaseIterable, Identifiable {
 @MainActor
 struct StudioWindow: View {
     @ObservedObject var controller: Controller
+    @ObservedObject var cursor: DPadCursor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openWindow) private var openWindow
     @StateObject private var studio = ControllerStudio()
@@ -92,6 +93,17 @@ struct StudioWindow: View {
                 .foregroundStyle(accent)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
+            }
+            VStack(alignment: .leading, spacing: 7) {
+                Button(cursor.enabled ? "D-pad Cursor On" : "Enable D-pad Cursor", systemImage: "cursorarrow") {
+                    cursor.toggle()
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .accessibilityHint(cursor.enabled ? "Disable cursor movement" : "Move the cursor with the D-pad")
+                if !cursor.status.isEmpty {
+                    Text(cursor.status).font(.caption).foregroundStyle(.secondary)
+                }
             }
             Spacer()
             VStack(alignment: .leading, spacing: 6) {

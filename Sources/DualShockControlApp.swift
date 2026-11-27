@@ -8,7 +8,7 @@ struct DualShockControlApp: App {
 
     var body: some Scene {
         Window("DualShock Control", id: "studio") {
-            StudioWindow(controller: controller)
+            StudioWindow(controller: controller, cursor: cursor)
                 .frame(minWidth: 850, minHeight: 600)
         }
         .windowStyle(.hiddenTitleBar)

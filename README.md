@@ -9,9 +9,9 @@ Download the DMG from [Releases](https://github.com/DanielMSK1202/dualshock-cont
 ## D-pad cursor
 
 1. Connect your DualShock 4 V2.
-2. Open the controller icon in the menu bar and choose **Enable D-pad Cursor**.
+2. Click **Enable D-pad Cursor** in the main window or in the controller menu bar menu.
 3. Follow the macOS prompt for Accessibility access and enable D-pad Cursor again.
-4. Hold a direction to move the cursor. Choose **Disable D-pad Cursor** when done.
+4. Hold a direction to move the cursor. Click **D-pad Cursor On** in the window or choose **Disable D-pad Cursor** in the menu bar when done.
 
 If macOS prompts for controller input access, allow the app in Input Monitoring. Cursor mode leaves ordinary controller input available to the active app. Disable it when you want to use the D-pad exclusively in a game. Cursor mode starts off each time the app launches.
 
