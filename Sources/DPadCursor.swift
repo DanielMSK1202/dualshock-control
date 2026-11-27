@@ -12,6 +12,13 @@ final class DPadCursor: ObservableObject {
     private var direction = CGPoint.zero
     private var lastInput = 0.0
 
+    private var permissionMessage: String {
+        if #available(macOS 27, *) {
+            return "Allow DualShock Control in Privacy & Security → Device Control and Data Access, then try again."
+        }
+        return "Allow DualShock Control in Privacy & Security → Accessibility, then try again."
+    }
+
     func toggle() {
         if enabled {
             stop()
@@ -19,7 +26,7 @@ final class DPadCursor: ObservableObject {
         }
 
         guard CGPreflightPostEventAccess() || CGRequestPostEventAccess() else {
-            status = "Allow DualShock Control in Privacy & Security → Accessibility, then try again."
+            status = permissionMessage
             return
         }
 
@@ -77,7 +84,7 @@ final class DPadCursor: ObservableObject {
         }
         guard CGPreflightPostEventAccess() else {
             stop()
-            status = "Enable Accessibility access to move the cursor."
+            status = permissionMessage
             return
         }
         guard let current = CGEvent(source: nil)?.location else { return }
