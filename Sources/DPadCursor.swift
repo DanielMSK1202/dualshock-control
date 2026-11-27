@@ -14,21 +14,9 @@ final class DPadCursor: ObservableObject {
     private var reportSource: IOHIDDevice?
     private var lastReport = 0.0
 
-    private var permissionMessage: String {
-        if #available(macOS 27, *) {
-            return "Allow DualShock Control in Privacy & Security → Device Control and Data Access, then try again."
-        }
-        return "Allow DualShock Control in Privacy & Security → Accessibility, then try again."
-    }
-
     func toggle() {
         if enabled {
             stop()
-            return
-        }
-
-        guard CGPreflightPostEventAccess() || CGRequestPostEventAccess() else {
-            status = permissionMessage
             return
         }
 
@@ -94,15 +82,12 @@ final class DPadCursor: ObservableObject {
             clearInput()
             return
         }
-        guard CGPreflightPostEventAccess() else {
-            stop()
-            status = permissionMessage
-            return
-        }
         guard let current = CGEvent(source: nil)?.location else { return }
         let target = CGPoint(x: current.x + direction.x * 8, y: current.y + direction.y * 8)
-        CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: target, mouseButton: .left)?
-            .post(tap: .cghidEventTap)
+        if CGWarpMouseCursorPosition(target) != .success {
+            stop()
+            status = "macOS could not move the cursor. Try enabling D-pad Cursor again."
+        }
     }
 
     static func vector(for hat: UInt8) -> CGPoint {
